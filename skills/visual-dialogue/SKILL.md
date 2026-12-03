@@ -1,6 +1,6 @@
 ---
 name: visual-dialogue
-description: Present proposals, mockups, and design options as a single self-contained HTML with a sticky-note feedback layer. Use when the user asks to see, compare, or preview something (e.g. "show me", "which looks better"), or — before writing a text answer — whenever your reply would otherwise describe look-and-feel in words (color, spacing, layout, hierarchy, A/B options): that urge to describe a visual in prose is the signal to generate the HTML instead. Also consult it when the user pastes a feedback JSON (keys "issue"/"notes").
+description: 'Present proposals, mockups, and design options as a single self-contained HTML with a sticky-note feedback layer. Use when the user asks to see, compare, or preview something (e.g. "show me", "which looks better"), or — before writing a text answer — whenever your reply would otherwise describe look-and-feel in words (color, spacing, layout, hierarchy, A/B options): that urge to describe a visual in prose is the signal to generate the HTML instead. Also consult it when the user pastes a feedback JSON (keys "issue"/"notes").'
 ---
 
 # visual-dialogue
