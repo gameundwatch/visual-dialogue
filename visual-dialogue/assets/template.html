@@ -6,7 +6,7 @@
   Generation contract (summary of SKILL.md):
   1. Single file, zero external dependencies (no CDN, web fonts, external images).
   2. <body> must carry data-issue and data-round.
-  3. Each variant root carries data-variant / data-variant-label.
+  3. Each variant root carries data-variant.
   4. Meaningful UI elements carry data-ref="<variant>.<section>.<element>".
   5. Define window.DFB_LABELS in the USER'S LANGUAGE (see the script block
      near the end), then inline assets/feedback-layer.js verbatim after it.
@@ -79,9 +79,8 @@
 
   <main class="variants">
 
-    <!-- Contract: variant root carries data-variant (identifier used in the JSON payload, English)
-         and data-variant-label (display name in the user's language, shown in the toolbar). -->
-    <section class="variant" data-variant="variant-a" data-variant-label="{{Option A — user's language}}">
+    <!-- Contract: variant root carries data-variant (English identifier; also the prefix of its data-ref values). -->
+    <section class="variant" data-variant="variant-a">
       <div class="variant-head">
         <span class="badge">{{A}}</span>
         <span class="name">{{one-line direction label}}</span>
@@ -102,7 +101,7 @@
       </div>
     </section>
 
-    <section class="variant" data-variant="variant-b" data-variant-label="{{Option B — user's language}}">
+    <section class="variant" data-variant="variant-b">
       <div class="variant-head">
         <span class="badge">{{B}}</span>
         <span class="name">{{one-line direction label}}</span>
@@ -125,7 +124,6 @@
     stopFeedback: '{{Stop feedback}}',
     noteTypes: { good: '{{Good}}', change: '{{Change}}', question: '{{Question}}' },
     notePrefix: '{{Note:}}',
-    chosenPrefix: '{{Choose:}}',
     copy: '{{Copy}}',
     save: '{{Save}}',
     copied: '{{Copied. Paste it into the CLI.}}',

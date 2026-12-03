@@ -5,7 +5,7 @@
  *
  * Contract with the proposal HTML:
  *   <body data-issue="nav-redesign" data-round="1">
- *   Variant roots:        <section data-variant="variant-a" data-variant-label="Option A">
+ *   Variant roots:        <section data-variant="variant-a">
  *   Meaningful elements:  data-ref="variant-a.header.cta"
  *
  * Localization:
@@ -25,7 +25,6 @@
     stopFeedback: 'Stop feedback',
     noteTypes: { good: 'Good', change: 'Change', question: 'Question' },
     notePrefix: 'Note:',
-    chosenPrefix: 'Choose:',
     copy: 'Copy',
     save: 'Save',
     copied: 'Copied. Paste it into the CLI.',
@@ -67,7 +66,6 @@
   var state = {
     mode: 'view',            // 'view' | 'feedback'
     noteType: 'change',
-    chosen: null,            // data-variant value of the adopted option
     notes: []                // {id, anchor, fallback, offset:[fx,fy], page:[x,y], type, text}
   };
 
@@ -79,14 +77,13 @@
       var parsed = JSON.parse(saved);
       if (parsed && Array.isArray(parsed.notes)) {
         state.notes = parsed.notes;
-        state.chosen = parsed.chosen || null;
       }
     }
   } catch (e) { /* noop */ }
 
   function persist() {
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify({ notes: state.notes, chosen: state.chosen }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ notes: state.notes }));
     } catch (e) { /* noop */ }
   }
 
@@ -144,9 +141,7 @@
     '#bar button.t-change.active { background: ' + NOTE_TYPES.change.bg + '; color: ' + NOTE_TYPES.change.color + '; border-color:' + NOTE_TYPES.change.color + '; }',
     '#bar button.t-question.active { background: ' + NOTE_TYPES.question.bg + '; color: ' + NOTE_TYPES.question.color + '; border-color:' + NOTE_TYPES.question.color + '; }',
     '#typeGroup { display: none; align-items: center; gap: 6px; }',
-    '#variantGroup { display: flex; align-items: center; gap: 6px; }',
     '.feedback-mode #typeGroup { display: flex; }',
-    '#variantGroup button.active:disabled { opacity: 1; }',
     '#count { font-size: 11px; color: #9a9da4; flex: none; }',
 
     /* toast */
@@ -169,7 +164,6 @@
         '<button class="t-change" data-type="change"></button>' +
         '<button class="t-question" data-type="question"></button>' +
       '</span>' +
-      '<span id="variantGroup"><span class="lbl"></span></span>' +
       '<span class="sep"></span>' +
       '<span id="count"></span>' +
       '<button id="copyBtn"></button>' +
@@ -186,40 +180,11 @@
 
   /* apply labels */
   $('#typeGroup .lbl').textContent = L.notePrefix;
-  $('#variantGroup .lbl').textContent = L.chosenPrefix;
   $('#copyBtn').textContent = L.copy;
   $('#saveBtn').textContent = L.save;
   Object.keys(NOTE_TYPES).forEach(function (t) {
     root.querySelector('#typeGroup [data-type="' + t + '"]').textContent = L.noteTypes[t];
   });
-
-  /* ---------- variant selection ---------- */
-  var variantGroup = $('#variantGroup');
-  var variants = Array.prototype.map.call(
-    document.querySelectorAll('[data-variant]'),
-    function (el) {
-      return { id: el.getAttribute('data-variant'), label: el.getAttribute('data-variant-label') || el.getAttribute('data-variant') };
-    }
-  );
-  variants.forEach(function (v) {
-    var b = document.createElement('button');
-    b.textContent = v.label;
-    b.setAttribute('data-choose', v.id);
-    b.addEventListener('click', function () {
-      if (state.mode !== 'feedback') return; /* adoption is a feedback-mode action */
-      state.chosen = (state.chosen === v.id) ? null : v.id;
-      persist();
-      renderVariantButtons();
-    });
-    variantGroup.appendChild(b);
-  });
-  function renderVariantButtons() {
-    Array.prototype.forEach.call(variantGroup.querySelectorAll('button'), function (b) {
-      b.classList.toggle('active', b.getAttribute('data-choose') === state.chosen);
-    });
-  }
-  renderVariantButtons();
-  if (!variants.length) variantGroup.style.display = 'none';
 
   /* ---------- anchor resolution ---------- */
   function cssPath(el) {
@@ -368,11 +333,6 @@
        exporting a half-finished state; user must exit feedback mode first */
     $('#copyBtn').disabled = fb;
     $('#saveBtn').disabled = fb;
-    /* adoption stays visible in view mode (so the settled choice is always
-       readable) but is only changeable during feedback */
-    Array.prototype.forEach.call(variantGroup.querySelectorAll('button'), function (b) {
-      b.disabled = !fb;
-    });
     renderNotes();
   }
   modeBtn.addEventListener('click', function () { setMode(state.mode === 'view' ? 'feedback' : 'view'); });
@@ -414,7 +374,6 @@
       issue: CONFIG.issue,
       round: CONFIG.round,
       generated: CONFIG.file,
-      chosen: state.chosen,
       timestamp: new Date().toISOString(),
       notes: state.notes.map(function (n) {
         return { anchor: n.anchor, fallback: n.fallback, offset: n.offset, type: n.type, text: n.text };

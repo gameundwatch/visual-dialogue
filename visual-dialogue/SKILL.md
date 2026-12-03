@@ -21,8 +21,7 @@ language. Split strictly:
   `data-variant`, `data-ref` values, JSON keys and note `type` values, all
   code and code comments in generated HTML.
 - **Human-facing, always the conversation language:** page copy, issue title
-  and context, variant display labels (`data-variant-label`), intent/tradeoff
-  notes, the response log, and the feedback-layer UI labels via
+  and context, variant display labels, intent/tradeoff notes, the response log, and the feedback-layer UI labels via
   `window.DFB_LABELS` (see below). Note *text* written by the user arrives in
   their language; interpret it as-is.
 
@@ -80,8 +79,7 @@ contract:
    demo, preview, or confirmation of a single artifact (nothing to choose
    between), a single variant is acceptable — the sticky-note layer is the
    point, not the plurality. Each variant root carries
-   `data-variant="variant-x"` and
-   `data-variant-label="<display name in user's language>"`. Proposal
+   `data-variant="variant-x"`. Proposal
    variants must state their **intent** and **tradeoff** in one short line
    each; a single-variant demo may omit the tradeoff line.
 4. **`data-ref` coverage.** Every UI element the user might comment on gets
@@ -111,10 +109,10 @@ prioritize clear *differences between variants* over polish within one.
 
 Use this when explaining the UI to the user or answering questions about it:
 
+- All judgments — adoption of a variant included — are expressed **only as
+  sticky notes**. The toolbar offers no selection of variants.
 - Toolbar (fixed, bottom center): **Start/Stop feedback** toggle, note type
-  (good / change / question, feedback mode only), **variant adoption**
-  buttons (always visible so the settled choice stays readable in view mode,
-  but changeable only during feedback), **Copy** (JSON to clipboard),
+  (good / change / question, feedback mode only), **Copy** (JSON to clipboard),
   **Save** (downloads `feedback-<issue>-r<n>.json`).
 - In feedback mode: the proposal underneath is inert; clicking places a note
   at that point. Notes can be edited/deleted only in this mode, and can be
@@ -138,7 +136,6 @@ The JSON the user pastes:
   "issue": "nav-redesign",
   "round": "1",
   "generated": "proposal-nav-redesign-r1.html",
-  "chosen": "variant-b",
   "timestamp": "2026-07-16T09:30:00.000Z",
   "notes": [
     { "anchor": "variant-b.header.cta", "offset": [0.7, 0.2],
@@ -151,8 +148,10 @@ The JSON the user pastes:
 
 Rules:
 
-- Non-null `chosen` means that variant is the adopted direction. `good` notes
-  on *other* variants indicate elements to fold into the adopted one.
+- Adoption is read from notes: a note whose text states adoption of a
+  variant (anchored inside it, or naming it) marks the adopted direction.
+  `good` notes on *other* variants indicate elements to fold into the adopted
+  one.
 - `anchor` encodes `variant.section.element`. Identify **which element of
   which variant** each note targets and reference that context explicitly in
   replies and in the next round.
@@ -162,10 +161,10 @@ Rules:
 - `type` semantics: `good` = preserve in the next round / `change` = revision
   request / `question` = a question about intent or implementation —
   **answer it first**, before generating any next round.
-- `chosen: null` with several change/question notes signals another round,
+- No adoption note with several change/question notes signals another round,
   not settlement. State a response plan for every note, then generate r(n+1).
-- Zero notes with only `chosen` set is the fastest settlement: proceed with
-  the adopted variant without further confirmation.
+- A single adoption note with no change/question notes is the fastest
+  settlement: proceed with the adopted variant without further confirmation.
 
 ## After settlement
 
